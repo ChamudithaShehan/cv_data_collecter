@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Submissions | CV Collector{% endblock %}
+
+{% block content %}
+<section x-data="submissionsPage()" class="space-y-6">
+  <header class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold">Submissions</h1>
+      <p class="text-sm text-neutral-500">Review extracted candidates and export filtered data.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="/api/v1/cvs/export?format=excel" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-sm">Download All (Excel)</a>
+      <a href="/api/v1/cvs/export?format=csv" class="px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm">Download All (CSV)</a>
+      <a href="/export" class="px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm">Advanced Export</a>
+    </div>
+  </header>
+
+  {% if cleared %}
+  <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-700 text-sm">
+    Cleared all CV records. Deleted {{ deleted_submissions }} submissions and {{ deleted_archived }} archived files.
+  </div>
+  {% endif %}
+
+  <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 shadow-soft space-y-4">
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-3 items-end">
+      <div class="md:col-span-2">
+        <label class="text-xs text-neutral-500">Search</label>
+        <input x-model="search" placeholder="Name or email" class="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2.5" />
+      </div>
+      <form method="get" action="/api/v1/cvs/export" class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end lg:contents" onsubmit="return syncSingleDate(event)">
+        <input type="hidden" name="format" value="excel" />
+        <input type="hidden" name="to_date" id="singleToDate" value="{{ single_date }}" />
+        <div>
+          <label class="text-xs text-neutral-500">Upload date</label>
+          <input class="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2.5" type="date" id="singleDate" name="from_date" value="{{ single_date }}" required />
+        </div>
+        <div>
+          <button class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm mt-6">Download Date (Excel)</button>
+        </div>
+      </form>
+      <form method="get" action="/api/v1/cvs/export" class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end lg:contents" onsubmit="return validateRange(event)">
+        <input type="hidden" name="format" value="excel" />
+        <div>
+          <label class="text-xs text-neutral-500">From</label>
+          <input class="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2.5" type="date" id="fromDate" name="from_date" value="{{ from_date }}" required />
+        </div>
+        <div>
+          <label class="text-xs text-neutral-500">To</label>
+          <input class="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2.5" type="date" id="toDate" name="to_date" value="{{ to_date }}" required />
+        </div>
+        <div>
+          <button id="rangeBtn" class="w-full px-3 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm mt-6">Download Range (Excel)</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="flex flex-wrap gap-2">
+      <button type="button" @click="selectedSkill = ''" :class="selectedSkill === '' ? 'bg-blue-600 text-white' : 'border border-neutral-300 dark:border-neutral-700'" class="px-3 py-1.5 rounded-lg text-xs">All skills</button>
+      {% for chip in ['python', 'java', 'sql', 'react', 'fastapi', 'aws'] %}
+      <button type="button" @click="selectedSkill = '{{ chip }}'" :class="selectedSkill === '{{ chip }}' ? 'bg-blue-600 text-white' : 'border border-neutral-300 dark:border-neutral-700'" class="px-3 py-1.5 rounded-lg text-xs">{{ chip|title }}</button>
+      {% endfor %}
+    </div>
+
+    <div class="flex justify-end">
+      <form method="post" action="/submissions/clear" id="clearForm">
+        <button type="button" class="px-3 py-2 rounded-xl bg-red-600 text-white text-sm" @click="confirmClearAll">Clear All CVs</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-soft overflow-hidden">
+    {% if submissions %}
+    <div class="overflow-auto max-h-[70vh]">
+      <table class="w-full text-sm">
+        <thead class="sticky top-0 bg-neutral-100 dark:bg-neutral-800 z-10">
+          <tr>
+            <th class="px-4 py-3 text-left">Name</th>
+            <th class="px-4 py-3 text-left">Email</th>
+            <th class="px-4 py-3 text-left">Phone</th>
+            <th class="px-4 py-3 text-left">Skills</th>
+            <th class="px-4 py-3 text-left">Date</th>
+            <th class="px-4 py-3 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for submission in submissions %}
+          <tr class="border-t border-neutral-200 dark:border-neutral-800 odd:bg-white even:bg-neutral-50 dark:odd:bg-neutral-900 dark:even:bg-neutral-900/70 hover:bg-blue-50/40 dark:hover:bg-blue-900/20" x-show="matchesRow('{{ (submission.email or '')|lower }} {{ (submission.file_name or '')|lower }}', '{{ (submission.skills | join(' ') ) | lower }}')">
+            <td class="px-4 py-3">{{ submission.file_name }}</td>
+            <td class="px-4 py-3">{{ submission.email or '-' }}</td>
+            <td class="px-4 py-3">-</td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap gap-1">
+                {% for skill in submission.skills[:4] %}
+                <span class="px-2 py-0.5 rounded-md text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">{{ skill }}</span>
+                {% endfor %}
+              </div>
+            </td>
+            <td class="px-4 py-3">{{ submission.created_at[:10] }}</td>
+            <td class="px-4 py-3 text-right">
+              <a href="/submissions/{{ submission.submission_id }}" class="px-2 py-1 rounded-lg border border-neutral-300 dark:border-neutral-700">View details</a>
+              <a href="/api/v1/cvs/{{ submission.submission_id }}/export?format=excel&mode=full" class="px-2 py-1 rounded-lg bg-blue-600 text-white">Export</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-14 text-center">
+      <p class="text-lg font-medium">No submissions yet</p>
+      <p class="text-sm text-neutral-500 mt-1">Upload or import CVs to populate your recruiting pipeline.</p>
+      <div class="mt-5 flex justify-center gap-2">
+        <a href="/" class="px-4 py-2 rounded-xl bg-blue-600 text-white">Upload CV</a>
+        <a href="/import" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700">Import from Drive</a>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function submissionsPage() {
+    return {
+      search: '',
+      selectedSkill: '',
+      matchesRow(haystack, skillsText) {
+        const bySearch = !this.search || haystack.includes(this.search.toLowerCase());
+        const bySkill = !this.selectedSkill || skillsText.includes(this.selectedSkill);
+        return bySearch && bySkill;
+      },
+      confirmClearAll() {
+        openConfirm(
+          'Clear All CVs',
+          'This will permanently delete all submitted CV records and archived files. Continue?',
+          () => document.getElementById('clearForm').submit(),
+        );
+      },
+    };
+  }
+
+  function syncSingleDate(event) {
+    const singleDate = document.getElementById('singleDate');
+    const singleToDate = document.getElementById('singleToDate');
+    if (!singleDate || !singleDate.value) {
+      event.preventDefault();
+      return false;
+    }
+    singleToDate.value = singleDate.value;
+    return true;
+  }
+
+  function validateRange(event) {
+    const fromDate = document.getElementById('fromDate');
+    const toDate = document.getElementById('toDate');
+    if (!fromDate.value || !toDate.value) {
+      event.preventDefault();
+      return false;
+    }
+    return true;
+  }
+</script>
+{% endblock %}

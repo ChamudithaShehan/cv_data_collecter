@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Google Drive Import | CV Collector{% endblock %}
+
+{% block content %}
+<section x-data="importPage()" class="max-w-5xl space-y-6">
+  <header>
+    <h1 class="text-2xl font-semibold">Google Drive Import</h1>
+    <p class="text-sm text-neutral-500 mt-1">Import CVs from a shared Drive folder (Anyone with the link).</p>
+  </header>
+
+  <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft">
+    <label class="block text-sm font-medium mb-2" for="driveUrl">Google Drive Folder URL</label>
+    <div class="flex flex-col sm:flex-row gap-2">
+      <input id="driveUrl" x-model="folderUrl" type="url" class="flex-1 rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent px-4 py-2.5" placeholder="https://drive.google.com/drive/folders/..." />
+      <button @click="runImport" :disabled="loading" class="px-4 py-2.5 rounded-xl bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50">
+        <span x-show="!loading">Import CVs</span>
+        <span x-show="loading" class="inline-flex items-center gap-2"><svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor" fill="none" stroke-width="3" opacity=".2"/><path d="M22 12a10 10 0 0 1-10 10" stroke="currentColor" stroke-width="3" fill="none"/></svg>Importing...</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="rounded-2xl border border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-900 p-4">
+      <p class="text-xs text-green-700 dark:text-green-300">Imported</p>
+      <p class="text-2xl font-semibold" x-text="result.imported_count"></p>
+    </div>
+    <div class="rounded-2xl border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-900 p-4">
+      <p class="text-xs text-amber-700 dark:text-amber-300">Skipped</p>
+      <p class="text-2xl font-semibold" x-text="result.skipped_count"></p>
+    </div>
+    <div class="rounded-2xl border border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-900 p-4">
+      <p class="text-xs text-red-700 dark:text-red-300">Failed</p>
+      <p class="text-2xl font-semibold" x-text="result.failed_files.length"></p>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft">
+    <h2 class="font-semibold mb-2">Failed Files</h2>
+    <ul class="text-sm space-y-1 text-neutral-600 dark:text-neutral-300" x-show="result.failed_files.length">
+      <template x-for="f in result.failed_files" :key="f">
+        <li>• <span x-text="f"></span></li>
+      </template>
+    </ul>
+    <p class="text-sm text-neutral-500" x-show="!result.failed_files.length">No failed files in the last run.</p>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function importPage() {
+    return {
+      folderUrl: '',
+      loading: false,
+      result: { imported_count: 0, skipped_count: 0, failed_files: [] },
+      async runImport() {
+        if (!this.folderUrl) {
+          showToast('Please enter a folder URL.', 'error');
+          return;
+        }
+        this.loading = true;
+        try {
+          const res = await fetch('/api/v1/cvs/import-from-drive', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder_url: this.folderUrl }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.detail || 'Import failed', 'error');
+            return;
+          }
+          this.result = data;
+          showToast(`Import complete: ${data.imported_count} imported.`, 'success');
+        } catch (err) {
+          showToast(err.message || 'Network error', 'error');
+        } finally {
+          this.loading = false;
+        }
+      },
+    };
+  }
+</script>
+{% endblock %}

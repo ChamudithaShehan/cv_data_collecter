@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Data Collector - Details</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      color: #1f2937;
+    }
+
+    nav {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 0 40px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .nav-brand {
+      font-size: 24px;
+      font-weight: 700;
+      color: #667eea;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 30px;
+    }
+
+    .nav-links a {
+      color: #333;
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #667eea;
+      border-bottom: 2px solid #667eea;
+      padding-bottom: 2px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 30px auto;
+      padding: 0 20px 30px;
+    }
+
+    .panel {
+      background: #ffffff;
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .heading h1 {
+      font-size: 28px;
+      color: #1f2937;
+    }
+
+    .meta {
+      color: #6b7280;
+      font-size: 14px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      text-decoration: none;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #fff;
+    }
+
+    .btn-light {
+      background: #eef2ff;
+      color: #4338ca;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .card h3 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      color: #374151;
+    }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 8px;
+      margin: 6px 0;
+      font-size: 14px;
+    }
+
+    .k {
+      color: #6b7280;
+      font-weight: 600;
+    }
+
+    .v {
+      color: #111827;
+      word-break: break-word;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      background: #e0e7ff;
+      color: #4338ca;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f3f4f6;
+      color: #374151;
+      font-weight: 700;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: Consolas, 'Courier New', monospace;
+      background: #111827;
+      color: #f9fafb;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      overflow-x: auto;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .kv {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-brand">CV Collector</div>
+    <div class="nav-links">
+      <a href="/">Upload</a>
+      <a href="/submissions" class="active">Submissions</a>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="panel">
+      <div class="heading">
+        <h1>Submission Details</h1>
+        <div class="meta">{{ submission.created_at }}</div>
+      </div>
+      <div class="meta" style="margin-top: 6px;">File: {{ submission.file_name }} | ID: {{ submission.submission_id }}</div>
+      <div class="button-row">
+        <a class="btn btn-light" href="/submissions">Back to Submissions</a>
+        <a class="btn btn-primary" href="/api/v1/cvs/{{ submission.submission_id }}/export?format=excel&mode=short">Download Short Excel</a>
+        <a class="btn btn-primary" href="/api/v1/cvs/{{ submission.submission_id }}/export?format=excel&mode=full">Download Full Excel</a>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Contact</h3>
+        <div class="kv"><div class="k">Name</div><div class="v">{{ submission.data.contact.name or '-' }}</div></div>
+        <div class="kv"><div class="k">Email</div><div class="v">{{ submission.data.contact.email or '-' }}</div></div>
+        <div class="kv"><div class="k">Phone</div><div class="v">{{ submission.data.contact.phone or '-' }}</div></div>
+      </div>
+
+      <div class="card">
+        <h3>Skills</h3>
+        {% if submission.data.skills %}
+        <div class="chips">
+          {% for skill in submission.data.skills %}
+          <span class="chip">{{ skill }}</span>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="v">-</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom: 12px;">Work Experience</h3>
+      {% if submission.data.experience %}
+      <table>
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Company</th>
+            <th>Start</th>
+            <th>End</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in submission.data.experience %}
+          <tr>
+            <td>{{ exp.title or '-' }}</td>
+            <td>{{ exp.company or '-' }}</td>
+            <td>{{ exp.start_date or '-' }}</td>
+            <td>{{ exp.end_date or '-' }}</td>
+            <td>{{ exp.description or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="v">No experience entries found.</div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom: 12px;">Education</h3>
+      {% if submission.data.education %}
+      <table>
+        <thead>
+          <tr>
+            <th>Degree</th>
+            <th>Institution</th>
+            <th>Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for edu in submission.data.education %}
+          <tr>
+            <td>{{ edu.degree or '-' }}</td>
+            <td>{{ edu.institution or '-' }}</td>
+            <td>{{ edu.year or '-' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="v">No education entries found.</div>
+      {% endif %}
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>Languages</h3>
+        {% if submission.data.languages %}
+        <div class="chips">
+          {% for item in submission.data.languages %}
+          <span class="chip">{{ item }}</span>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="v">-</div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3>Certifications</h3>
+        {% if submission.data.certifications %}
+        <div class="chips">
+          {% for item in submission.data.certifications %}
+          <span class="chip">{{ item }}</span>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="v">-</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom: 12px;">Warnings</h3>
+      {% if submission.data.warnings %}
+      <ul style="padding-left: 20px; line-height: 1.6;">
+        {% for warning in submission.data.warnings %}
+        <li>{{ warning }}</li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="v">No warnings.</div>
+      {% endif %}
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom: 12px;">Metadata</h3>
+      <div class="mono">{{ submission.data.metadata | tojson(indent=2) }}</div>
+    </div>
+  </div>
+</body>
+</html>

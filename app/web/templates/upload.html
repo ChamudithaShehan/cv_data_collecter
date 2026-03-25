@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Upload CV | CV Collector{% endblock %}
+
+{% block content %}
+<section x-data="uploadPage()" class="max-w-3xl mx-auto space-y-6">
+  <header class="text-center">
+    <h1 class="text-3xl font-semibold tracking-tight">CV Data Collector</h1>
+    <p class="mt-2 text-sm text-neutral-500">Upload candidate CVs for structured extraction.</p>
+  </header>
+
+  {% if error %}
+  <div class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-700 text-sm">{{ error }}</div>
+  {% endif %}
+
+  {% if result %}
+  <div class="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-700 text-sm">
+    Successfully processed {{ result.file_name }}. Submission ID: {{ result.submission_id }}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/submit" enctype="multipart/form-data" class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 sm:p-6 shadow-soft space-y-5">
+    <div id="dropzone" class="rounded-2xl border-2 border-dashed border-neutral-300 dark:border-neutral-700 p-6 sm:p-8 text-center transition hover:border-blue-500" @drop.prevent="dropFile($event)" @dragover.prevent @dragenter.prevent>
+      <p class="font-medium">Drag and drop CV file here</p>
+      <p class="text-sm text-neutral-500 mt-1">Supports PDF, DOCX, TXT, JPG, PNG</p>
+      <input x-ref="fileInput" id="file" name="file" type="file" required class="hidden" @change="handlePick" />
+      <button type="button" @click="$refs.fileInput.click()" class="mt-4 px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">Choose File</button>
+      <p class="mt-3 text-sm text-neutral-600 dark:text-neutral-300" x-text="fileName || 'No file selected'"></p>
+    </div>
+
+    <div>
+      <label for="note" class="text-sm font-medium">Recruiter Note (optional)</label>
+      <textarea id="note" name="note" rows="3" class="mt-1 w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-transparent px-3 py-2" placeholder="Add context for this submission"></textarea>
+    </div>
+
+    <div x-show="uploading" class="space-y-2" style="display: none;">
+      <div class="w-full h-2 rounded-full bg-neutral-200 dark:bg-neutral-700 overflow-hidden">
+        <div class="h-full bg-blue-600 transition-all duration-300" :style="`width: ${progress}%`"></div>
+      </div>
+      <p class="text-xs text-neutral-500" x-text="`Uploading ${progress}%`"></p>
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2">
+      <a href="/submissions" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700">View Submissions</a>
+      <button type="submit" @click="simulateProgress" class="px-4 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700">Upload CV</button>
+    </div>
+  </form>
+
+  {% if result %}
+  <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft">
+    <h2 class="font-semibold">Extraction Preview</h2>
+    <div class="mt-4 flex flex-wrap gap-2">
+      {% for skill in result.skills %}
+      <span class="px-2.5 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">{{ skill }}</span>
+      {% else %}
+      <p class="text-sm text-neutral-500">No skills parsed.</p>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function uploadPage() {
+    return {
+      fileName: '',
+      uploading: false,
+      progress: 0,
+      handlePick(event) {
+        const file = event.target.files[0];
+        this.fileName = file ? file.name : '';
+      },
+      dropFile(event) {
+        const file = event.dataTransfer.files[0];
+        if (!file) return;
+        this.$refs.fileInput.files = event.dataTransfer.files;
+        this.fileName = file.name;
+      },
+      simulateProgress() {
+        this.uploading = true;
+        this.progress = 12;
+        const timer = setInterval(() => {
+          if (this.progress >= 90) {
+            clearInterval(timer);
+            return;
+          }
+          this.progress += 14;
+        }, 140);
+      },
+    };
+  }
+</script>
+{% endblock %}

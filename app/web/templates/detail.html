@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate Detail | CV Collector{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <header class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-4 sm:p-6 shadow-soft">
+    <p class="text-xs uppercase tracking-wide text-neutral-500">Submission Details</p>
+    <h1 class="mt-2 text-2xl font-semibold">{{ submission.data.contact.name or 'Candidate Profile' }}</h1>
+    <p class="text-sm text-neutral-500">ID: {{ submission.submission_id }} · Uploaded: {{ submission.created_at }}</p>
+    <div class="mt-4 flex flex-wrap gap-2 text-sm">
+      <span class="px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800">{{ submission.data.contact.email or 'No email' }}</span>
+      <span class="px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800">{{ submission.data.contact.phone or 'No phone' }}</span>
+      <span class="px-3 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800">{{ submission.file_name }}</span>
+    </div>
+    <div class="mt-6 flex flex-wrap gap-2">
+      <a href="/api/v1/cvs/{{ submission.submission_id }}/export?format=excel&mode=full" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm">Export Excel</a>
+      <a href="/api/v1/cvs/{{ submission.submission_id }}" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm">Download JSON</a>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <article class="lg:col-span-2 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft">
+      <h2 class="font-semibold">Work Experience</h2>
+      <div class="mt-4 space-y-4">
+        {% if submission.data.experience %}
+          {% for exp in submission.data.experience %}
+          <div class="border-l-2 border-blue-500 pl-4">
+            <p class="font-medium">{{ exp.title or 'Role' }}{% if exp.company %} · {{ exp.company }}{% endif %}</p>
+            <p class="text-xs text-neutral-500">{{ exp.start_date or '?' }} - {{ exp.end_date or 'Present' }}</p>
+            {% if exp.description %}<p class="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{{ exp.description }}</p>{% endif %}
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-sm text-neutral-500">No work experience detected.</p>
+        {% endif %}
+      </div>
+    </article>
+
+    <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft">
+      <h2 class="font-semibold">Skills</h2>
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% if submission.data.skills %}
+          {% for skill in submission.data.skills %}
+          <span class="px-2.5 py-1 rounded-lg text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">{{ skill }}</span>
+          {% endfor %}
+        {% else %}
+          <p class="text-sm text-neutral-500">No skills detected.</p>
+        {% endif %}
+      </div>
+
+      <h2 class="mt-6 font-semibold">Certifications</h2>
+      <ul class="mt-3 space-y-2 text-sm text-neutral-700 dark:text-neutral-200">
+        {% for cert in submission.data.certifications or [] %}
+        <li>• {{ cert }}</li>
+        {% else %}
+        <li class="text-neutral-500">No certifications listed.</li>
+        {% endfor %}
+      </ul>
+    </article>
+  </div>
+
+  <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-6 shadow-soft">
+    <h2 class="font-semibold">Education</h2>
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-neutral-100 dark:bg-neutral-800 text-left">
+          <tr>
+            <th class="px-3 py-2">Degree</th>
+            <th class="px-3 py-2">Institution</th>
+            <th class="px-3 py-2">Year</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for edu in submission.data.education or [] %}
+          <tr class="border-b border-neutral-200 dark:border-neutral-800">
+            <td class="px-3 py-2">{{ edu.degree or '-' }}</td>
+            <td class="px-3 py-2">{{ edu.institution or '-' }}</td>
+            <td class="px-3 py-2">{{ edu.year or '-' }}</td>
+          </tr>
+          {% else %}
+          <tr><td class="px-3 py-3 text-neutral-500" colspan="3">No education detected.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>
+{% endblock %}

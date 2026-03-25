@@ -1,0 +1,63 @@
+{
+  "submission_id": "e318e1c9-1c76-4229-ae16-795d7c9f39b9",
+  "created_at": "2026-03-25T11:43:30.993417Z",
+  "file_name": "bob_cv.txt",
+  "file_extension": "txt",
+  "status": "success",
+  "data": {
+    "contact": {
+      "name": "Bob Williams",
+      "email": "bob.williams@example.com",
+      "phone": "(555) 456-7890"
+    },
+    "skills": [
+      "Docker",
+      "Mongodb",
+      "Node.Js",
+      "React",
+      "Typescript"
+    ],
+    "experience": [
+      {
+        "title": "Senior Frontend Developer",
+        "company": "WebAgency",
+        "start_date": "2019",
+        "end_date": "Present",
+        "description": "Senior Frontend Developer at WebAgency - 2019 - Present"
+      },
+      {
+        "title": "Frontend Developer",
+        "company": "StartupLabs",
+        "start_date": "2017",
+        "end_date": "2018",
+        "description": "Frontend Developer at StartupLabs - 2017 - 2018"
+      }
+    ],
+    "education": [
+      {
+        "institution": "City University 2017",
+        "degree": null,
+        "year": "2017"
+      }
+    ],
+    "languages": [
+      "English, Mandarin"
+    ],
+    "certifications": [],
+    "warnings": [],
+    "confidence": {
+      "contact": 0.9,
+      "skills": 0.9,
+      "experience": 0.9,
+      "education": 0.9,
+      "overall": 0.9
+    },
+    "raw_text": "Bob Williams\nbob.williams@example.com\n(555) 456-7890\n\nSkills\nReact, TypeScript, Node.js, MongoDB, Docker\n\nExperience\nSenior Frontend Developer at WebAgency - 2019 - Present\nFrontend Developer at StartupLabs - 2017 - 2018\n\nEducation\nBS Computer Science - City University 2017\n\nLanguages\nEnglish, Mandarin",
+    "metadata": {
+      "source_extension": "txt",
+      "ocr_used": false,
+      "archived_file_name": "bob_cv_a4ac2577.txt",
+      "archived_file_path": "C:\\Users\\MSI\\Documents\\CV_Submit\\bob_cv_a4ac2577.txt"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CV Collector{% endblock %}
+
+{% block content %}
+<section class="space-y-6">
+  <header class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Dashboard</h1>
+      <p class="text-sm text-neutral-500 mt-1">Pipeline visibility for CV ingestion and extraction quality.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <a href="/" class="px-3 py-2 rounded-xl bg-blue-600 text-white text-sm">Upload CV</a>
+      <a href="/import" class="px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm">Import from Drive</a>
+    </div>
+  </header>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+    <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft">
+      <p class="text-xs uppercase tracking-wide text-neutral-500">Total Submissions</p>
+      <p class="mt-2 text-3xl font-semibold">{{ total_submissions }}</p>
+    </article>
+    <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft">
+      <p class="text-xs uppercase tracking-wide text-neutral-500">Profiles With Email</p>
+      <p class="mt-2 text-3xl font-semibold">{{ with_email }}</p>
+    </article>
+    <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft">
+      <p class="text-xs uppercase tracking-wide text-neutral-500">Imported From Drive</p>
+      <p class="mt-2 text-3xl font-semibold">{{ imported_from_drive }}</p>
+    </article>
+    <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft">
+      <p class="text-xs uppercase tracking-wide text-neutral-500">Unique Skills Indexed</p>
+      <p class="mt-2 text-3xl font-semibold">{{ unique_skill_count }}</p>
+    </article>
+  </div>
+
+  <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+    <article class="xl:col-span-2 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-soft overflow-hidden">
+      <div class="px-5 py-4 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+        <h2 class="font-semibold">Recent Submissions</h2>
+        <a href="/submissions" class="text-sm text-blue-600 dark:text-blue-400">View all</a>
+      </div>
+      <div class="overflow-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-neutral-100 dark:bg-neutral-800 text-left">
+            <tr>
+              <th class="px-4 py-3">File</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Skills</th>
+              <th class="px-4 py-3">Date</th>
+              <th class="px-4 py-3 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in recent %}
+            <tr class="border-t border-neutral-200 dark:border-neutral-800 odd:bg-white even:bg-neutral-50 dark:odd:bg-neutral-900 dark:even:bg-neutral-900/70">
+              <td class="px-4 py-3">{{ item.file_name }}</td>
+              <td class="px-4 py-3">{{ item.email or '-' }}</td>
+              <td class="px-4 py-3">
+                <div class="flex flex-wrap gap-1">
+                  {% for skill in (item.skills or [])[:3] %}
+                  <span class="px-2 py-0.5 rounded-md text-xs bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">{{ skill }}</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td class="px-4 py-3">{{ item.created_at[:10] if item.created_at else '-' }}</td>
+              <td class="px-4 py-3 text-right">
+                <a href="/submissions/{{ item.submission_id }}" class="px-2 py-1 rounded-lg border border-neutral-300 dark:border-neutral-700">Open</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td class="px-4 py-8 text-center text-neutral-500" colspan="5">No submissions yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-5 shadow-soft">
+      <h2 class="font-semibold">Quick Actions</h2>
+      <div class="mt-4 space-y-2">
+        <a href="/" class="block px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">Upload New CV</a>
+        <a href="/import" class="block px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">Google Drive Import</a>
+        <a href="/export" class="block px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">Export Data</a>
+        <a href="/submissions" class="block px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800">Manage Submissions</a>
+      </div>
+
+      <div class="mt-6 rounded-xl bg-neutral-100 dark:bg-neutral-800 p-4">
+        <p class="text-xs uppercase tracking-wide text-neutral-500">Tip</p>
+        <p class="text-sm mt-1 text-neutral-700 dark:text-neutral-200">Use skill tags in submissions and export filters to create role-specific recruiter reports faster.</p>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

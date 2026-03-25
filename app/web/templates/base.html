@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en" x-data="appLayout()" :class="darkMode ? 'dark' : ''">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}CV Collector{% endblock %}</title>
+  <script>
+    tailwind = {
+      config: {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+            },
+            boxShadow: {
+              soft: '0 8px 30px rgba(0,0,0,0.08)',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  {% block head %}{% endblock %}
+</head>
+<body class="bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 font-sans">
+  <div class="min-h-screen">
+    {% set nav_items = [
+      ('dashboard', '/dashboard', 'Dashboard'),
+      ('upload', '/', 'Upload CV'),
+      ('submissions', '/submissions', 'Submissions'),
+      ('import', '/import', 'Google Drive Import'),
+      ('exports', '/export', 'Exports')
+    ] %}
+
+    <aside class="hidden lg:block fixed inset-y-0 left-0 w-72 border-r border-neutral-200 bg-white/90 backdrop-blur dark:bg-neutral-900/90 dark:border-neutral-800">
+      <div class="px-6 py-6 border-b border-neutral-200 dark:border-neutral-800">
+        <div class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-xl bg-blue-600 text-white grid place-items-center font-bold">CV</div>
+          <div>
+            <p class="font-semibold tracking-tight">CV Collector</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Recruiting Intelligence</p>
+          </div>
+        </div>
+      </div>
+      <nav class="p-4 space-y-1 text-sm" aria-label="Sidebar Navigation">
+        {% for key, href, label in nav_items %}
+        <a href="{{ href }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ 'bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 font-medium' if active_nav == key else 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800' }}">
+          <span class="h-5 w-5">
+            {% if key == 'dashboard' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13h8V3H3v10Zm10 8h8V11h-8v10Zm0-18v6h8V3h-8ZM3 21h8v-6H3v6Z"/></svg>
+            {% elif key == 'upload' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            {% elif key == 'submissions' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            {% elif key == 'import' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="3" y="11" width="18" height="10" rx="2"/></svg>
+            {% else %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M6 16h12M9 12h6M11 4h2v8h-2z"/></svg>
+            {% endif %}
+          </span>
+          {{ label }}
+        </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <div x-show="mobileMenu" x-transition class="lg:hidden fixed inset-0 z-50 bg-black/40" @click="mobileMenu = false" style="display: none;"></div>
+    <aside x-show="mobileMenu" x-transition class="lg:hidden fixed inset-y-0 left-0 z-50 w-72 border-r border-neutral-200 bg-white dark:bg-neutral-900 dark:border-neutral-800" style="display: none;">
+      <div class="px-6 py-6 border-b border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="h-9 w-9 rounded-xl bg-blue-600 text-white grid place-items-center font-bold">CV</div>
+          <div>
+            <p class="font-semibold tracking-tight">CV Collector</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Recruiting Intelligence</p>
+          </div>
+        </div>
+        <button @click="mobileMenu = false" class="p-2 rounded-lg border border-neutral-300 dark:border-neutral-700" aria-label="Close menu">✕</button>
+      </div>
+      <nav class="p-4 space-y-1 text-sm" aria-label="Mobile Sidebar Navigation">
+        {% for key, href, label in nav_items %}
+        <a href="{{ href }}" @click="mobileMenu = false" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition-all {{ 'bg-blue-50 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300 font-medium' if active_nav == key else 'text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800' }}">
+          <span class="h-5 w-5">
+            {% if key == 'dashboard' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 13h8V3H3v10Zm10 8h8V11h-8v10Zm0-18v6h8V3h-8ZM3 21h8v-6H3v6Z"/></svg>
+            {% elif key == 'upload' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0 4 4m-4-4-4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            {% elif key == 'submissions' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            {% elif key == 'import' %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 11V7a5 5 0 0 1 10 0v4"/><rect x="3" y="11" width="18" height="10" rx="2"/></svg>
+            {% else %}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M6 16h12M9 12h6M11 4h2v8h-2z"/></svg>
+            {% endif %}
+          </span>
+          {{ label }}
+        </a>
+        {% endfor %}
+      </nav>
+    </aside>
+
+    <div class="lg:pl-72">
+      <header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/80 backdrop-blur dark:bg-neutral-900/80 dark:border-neutral-800">
+        <div class="px-4 sm:px-6 lg:px-8 py-4 flex items-center gap-3 sm:gap-4 justify-between">
+          <div class="flex items-center gap-2 w-full max-w-md">
+            <button class="lg:hidden p-2 rounded-xl border border-neutral-300 dark:border-neutral-700" @click="mobileMenu = true" aria-label="Open menu">☰</button>
+            <input type="text" placeholder="Search candidates, emails, skills..." class="w-full rounded-xl border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-500 outline-none" aria-label="Global search" />
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="/export" class="hidden sm:inline-flex px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800 transition">Export</a>
+            <a href="/" class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-blue-600 text-white text-sm hover:bg-blue-700 transition">Upload</a>
+            <button @click="toggleDarkMode" class="p-2 rounded-xl border border-neutral-300 dark:border-neutral-700 hover:bg-neutral-100 dark:hover:bg-neutral-800" aria-label="Toggle dark mode">
+              <span x-show="!darkMode">🌙</span>
+              <span x-show="darkMode">☀️</span>
+            </button>
+            <button class="h-9 w-9 rounded-full bg-neutral-200 dark:bg-neutral-700 text-xs font-semibold" aria-label="User menu">HR</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="p-4 sm:p-6 lg:p-8">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div class="fixed bottom-6 right-6 z-50 space-y-2" aria-live="polite" aria-atomic="true" id="toastContainer"></div>
+
+  <div x-show="confirm.open" x-transition class="fixed inset-0 z-50 grid place-items-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" style="display: none;">
+    <div class="w-full max-w-md rounded-2xl bg-white dark:bg-neutral-900 shadow-soft p-6 border border-neutral-200 dark:border-neutral-700">
+      <h3 id="confirmTitle" class="text-lg font-semibold" x-text="confirm.title"></h3>
+      <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300" x-text="confirm.message"></p>
+      <div class="mt-6 flex justify-end gap-2">
+        <button @click="confirm.open = false" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700">Cancel</button>
+        <button @click="confirm.proceed()" class="px-4 py-2 rounded-xl bg-red-600 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function appLayout() {
+      return {
+        darkMode: localStorage.getItem('theme') === 'dark',
+        mobileMenu: false,
+        confirm: {
+          open: false,
+          title: 'Confirm Action',
+          message: 'Are you sure?',
+          proceed: () => {},
+        },
+        toggleDarkMode() {
+          this.darkMode = !this.darkMode;
+          localStorage.setItem('theme', this.darkMode ? 'dark' : 'light');
+        },
+        askConfirm(title, message, callback) {
+          this.confirm.title = title;
+          this.confirm.message = message;
+          this.confirm.proceed = () => {
+            this.confirm.open = false;
+            callback();
+          };
+          this.confirm.open = true;
+        },
+      };
+    }
+
+    window.openConfirm = function (title, message, callback) {
+      const root = document.querySelector('html[x-data]');
+      if (root && root.__x && root.__x.$data && typeof root.__x.$data.askConfirm === 'function') {
+        root.__x.$data.askConfirm(title, message, callback);
+        return;
+      }
+      if (window.confirm(message)) {
+        callback();
+      }
+    };
+
+    function showToast(message, type = 'success') {
+      const el = document.createElement('div');
+      el.className = `rounded-xl px-4 py-3 text-sm shadow-soft border ${type === 'success' ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`;
+      el.textContent = message;
+      const container = document.getElementById('toastContainer');
+      container.appendChild(el);
+      setTimeout(() => {
+        el.remove();
+      }, 3200);
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

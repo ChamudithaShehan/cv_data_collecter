@@ -1,0 +1,62 @@
+{
+  "submission_id": "1cdb6fa2-1f48-42a4-aa4a-66a8ce5af9c4",
+  "created_at": "2026-03-25T11:28:44.977489Z",
+  "file_name": "alice_cv.txt",
+  "file_extension": "txt",
+  "status": "success",
+  "data": {
+    "contact": {
+      "name": "Alice Johnson",
+      "email": "alice.johnson@example.com",
+      "phone": "(555) 987-6543"
+    },
+    "skills": [
+      "Aws",
+      "Java",
+      "Kubernetes",
+      "Spring Boot"
+    ],
+    "experience": [
+      {
+        "title": "Lead Architect",
+        "company": "CloudSystems",
+        "start_date": "2021",
+        "end_date": "Present",
+        "description": "Lead Architect at CloudSystems - 2021 - Present"
+      },
+      {
+        "title": "Backend Engineer",
+        "company": "DataCorp",
+        "start_date": "2018",
+        "end_date": "2020",
+        "description": "Backend Engineer at DataCorp - 2018 - 2020"
+      }
+    ],
+    "education": [
+      {
+        "institution": "Tech University 2018",
+        "degree": null,
+        "year": "2018"
+      }
+    ],
+    "languages": [
+      "English, German"
+    ],
+    "certifications": [],
+    "warnings": [],
+    "confidence": {
+      "contact": 0.9,
+      "skills": 0.9,
+      "experience": 0.9,
+      "education": 0.9,
+      "overall": 0.9
+    },
+    "raw_text": "Alice Johnson\nalice.johnson@example.com\n(555) 987-6543\n\nSkills\nJava, Spring Boot, Kubernetes, AWS\n\nExperience\nLead Architect at CloudSystems - 2021 - Present\nBackend Engineer at DataCorp - 2018 - 2020\n\nEducation\nMS Software Engineering - Tech University 2018\n\nLanguages\nEnglish, German",
+    "metadata": {
+      "source_extension": "txt",
+      "ocr_used": false,
+      "archived_file_name": "alice_cv_372bb3ec.txt",
+      "archived_file_path": "C:\\Users\\MSI\\Documents\\CV_Submit\\alice_cv_372bb3ec.txt"
+    }
+  }
+}
